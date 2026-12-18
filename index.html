@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Library Attendance</title>
+<title>DIET Library Attendance</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
@@ -169,7 +169,7 @@ h2{
 }
 
 .student-roll{
-    font-size:12px;
+    font-size:15px;
     font-weight:bold;
     line-height:13px;
     text-align:center;
@@ -268,7 +268,7 @@ textarea{
 }
 
     /* ==========================================
-   CSM ATTENDANCE — RESPONSIVE UI ENHANCEMENT
+   Library ATTENDANCE — RESPONSIVE UI ENHANCEMENT
    Existing roll-number button styles preserved
 ========================================== */
 
@@ -563,6 +563,60 @@ textarea{
     }
 
     /* FOOTER */
+
+    /* ATTRACTIVE WEBSITE FOOTER */
+.site-footer {
+    width: 100%;
+    max-width: 900px;
+    margin: 28px auto 0;
+    padding: 18px 20px;
+    box-sizing: border-box;
+    text-align: center;
+    color: #eaf1ff;
+    background: linear-gradient(
+        135deg,
+        #173b78 0%,
+        #2456a6 55%,
+        #3478c8 100%
+    );
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -5px 22px rgba(23, 59, 120, 0.12);
+}
+
+.site-footer .footer-credit {
+    margin: 0 0 7px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.site-footer .footer-credit span {
+    color: #ffe08a;
+    font-weight: 800;
+}
+
+.site-footer .footer-note {
+    margin: 0;
+    color: rgba(234, 241, 255, 0.88);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 500px) {
+    .site-footer {
+        margin-top: 22px;
+        padding: 16px 12px;
+        border-radius: 13px 13px 0 0;
+    }
+
+    .site-footer .footer-credit {
+        font-size: 14px;
+    }
+
+    .site-footer .footer-note {
+        font-size: 11px;
+    }
+}
     footer {
         padding: 20px 0 4px;
         color: var(--ui-muted);
@@ -827,7 +881,7 @@ textarea{
 <div class="container">
 <div class="card">
 
-<h2>📋 Attendance</h2>
+<h2>📋 Library Attendance</h2>
 
 <div class="info">
 <span>Selected Date: <strong id="date"></strong></span>
@@ -869,9 +923,7 @@ textarea{
         <option value="present">Mark Presentees</option>
     </select>
 
-    <button class="action copy-report" onclick="copyReport()">
-        Copy Report
-    </button>
+    
 
 </div>
 
@@ -931,6 +983,11 @@ Copy Report
 
 <button class="action copy-report" onclick="sendWhatsApp()">
 Send in WhatsApp
+</button>
+
+<button class="action" style="background:#128C7E;"
+        onclick="shareOverallClassCount()">
+    📊 Share Overall Class Count
 </button>
 
 <button class="action" style="background:#1565c0;" onclick="exportAttendanceExcel()">
@@ -1364,6 +1421,9 @@ function importStudentsCSV(event){
     reader.readAsText(file);
 }
 
+    
+//const scriptURL = "https://script.google.com/macros/s/AKfycbzvIvlq-7gyag7Ip2IeBsWx7YemcGh5Gr5NV6CvzUQtUhO2_gnb1ATREcwpkZ-WW_e4CA/exec";
+const scriptURL = "https://script.google.com/macros/s/AKfycbwtB8oGhbz1YKdx8Qczb3dabjfXUoMYNcBG_JQLp0TkNK4idMgNJRiDhlxx7XYEOClmZA/exec";
 
     
 let currentStudents=[];
@@ -1513,7 +1573,7 @@ function getRollsFromSavedRecord(record, status) {
     const legacyText = status === "absent" ? (record.absenteeRolls || "") : (record.presenteeRolls || "");
     const tokens = legacyText.split(/[\s,;\n]+/).map(v => v.trim()).filter(Boolean);
     return currentStudents.filter(student => tokens.some(token =>
-        token === student.roll || token === student.roll.slice(-12) || token === ("LE-" + student.roll.slice(-12))
+        token === student.roll || token === student.roll.slice(-2) || token === ("LE-" + student.roll.slice(-2))
     )).map(student => student.roll);
 }
 
@@ -1586,10 +1646,10 @@ async function loadStudents(){
             btn.style.gridColumn = "span 3";
         }
         else if(student.roll.includes("T5A")){
-            displayRoll = "LE-" + student.roll.slice(-12);
+            displayRoll = "LE-" + student.roll.slice(-2);
         }
         else{
-            displayRoll = student.roll.slice(-12);
+            displayRoll = student.roll.slice(-2);
         }
 
         btn.innerHTML = `
@@ -1721,7 +1781,7 @@ function getAbsentees(){
 
             if(student.roll.includes("T5A")){
 
-                lateral.push(student.roll.slice(-12));
+                lateral.push(student.roll.slice(-2));
 
             }
             else{
@@ -1730,7 +1790,7 @@ function getAbsentees(){
                     regular.push(student.roll);
                 }
                 else{
-                    regular.push(student.roll.slice(-12));
+                    regular.push(student.roll.slice(-2));
                 }
 
             }
@@ -1766,6 +1826,116 @@ function sendWhatsApp(){
 
 }
 
+
+async function shareOverallClassCount() {
+
+    const classOrder = [
+        "Girls Diploma",
+        "Girls I B.Tech",
+        "Girls II B.Tech",
+        "Girls III B.Tech",
+        "Boys Diploma",
+        "Boys I B.Tech",
+        "Boys II B.Tech",
+        "Boys III B.Tech",
+    ];
+
+    // Refresh attendance records from Google Sheets
+    const results = await Promise.allSettled(
+        classOrder.map(className =>
+            loadCloudAttendanceForClass(className)
+        )
+    );
+
+    const failedLoads = results.filter(
+        result => result.status === "rejected"
+    );
+
+    if (failedLoads.length) {
+        console.warn("Some class records could not be refreshed.");
+    }
+
+    // Get records for the selected date
+    const records = getRecordsForSelectedDate();
+
+    if (!records.length) {
+        alert("No saved attendance found for " +
+              getSelectedDateString() + ".");
+        return;
+    }
+
+    // Keep only one record per class
+    const uniqueRecords = new Map();
+
+    records.forEach(record => {
+        uniqueRecords.set(record.className, record);
+    });
+
+    const sortedRecords = [...uniqueRecords.values()].sort(
+        (a, b) =>
+            classOrder.indexOf(a.className) -
+            classOrder.indexOf(b.className)
+    );
+
+    // Calculate grand totals
+    const totalStudents = sortedRecords.reduce(
+        (sum, r) => sum + Number(r.total || 0), 0
+    );
+
+    const totalAbsent = sortedRecords.reduce(
+        (sum, r) => sum + Number(r.absent || 0), 0
+    );
+
+    const totalPresent = sortedRecords.reduce(
+        (sum, r) => sum + Number(r.present || 0), 0
+    );
+
+    // Format class names
+    const formatClassName = name =>
+        name.replace(" Year", "").replace(" Sec", "");
+
+    // Build WhatsApp report
+    const rows = [
+        "Class".padEnd(18) +
+        "Total".padStart(4) +
+        "Absent".padStart(8) +
+        "Present".padStart(9)
+    ];
+
+    sortedRecords.forEach(record => {
+
+        const name = formatClassName(record.className);
+
+        rows.push(
+            name.padEnd(13) +
+            String(record.total).padStart(3) +
+            String(record.absent).padStart(10) +
+            String(record.present).padStart(13)
+        );
+    });
+
+    rows.push("-".repeat(56));
+
+    rows.push(
+        "Total".padEnd(20) +
+        String(totalStudents).padStart(3) +
+        String(totalAbsent).padStart(9) +
+        String(totalPresent).padStart(13)
+    );
+
+    const report =
+    "*Library ATTENDANCE*\n" +
+    "*Date: " + getSelectedDateString() + "*\n\n" +
+    rows.map(row => row.replace(/\*/g, "")).join("\n");
+
+    // Open WhatsApp
+    const whatsappURL =
+        "https://wa.me/?text=" + encodeURIComponent(report);
+
+    window.open(whatsappURL, "_blank");
+}
+
+
 function getPresentees(){
 
     let regular = [];
@@ -1792,7 +1962,7 @@ function getPresentees(){
 
             if(student.roll.includes("T5A")){
 
-                lateral.push(student.roll.slice(-12));
+                lateral.push(student.roll.slice(-2));
 
             }
             else{
@@ -1801,7 +1971,7 @@ function getPresentees(){
                     regular.push(student.roll);
                 }
                 else{
-                    regular.push(student.roll.slice(-12));
+                    regular.push(student.roll.slice(-2));
                 }
 
             }
@@ -1851,12 +2021,18 @@ async function copyPresentees() {
         if (line.startsWith("LE's:-")) {
             const rolls = line.replace("LE's:-", "").trim();
             return "LE's:- " + rolls.split(",")
-                .map(roll => roll.trim().slice(-12))
+                .map(roll => roll.trim().slice(-2))
                 .join(", ");
         }
 
         return line.split(",")
-            .map(roll => roll.trim().slice(-12))
+            .map(roll => {
+                roll = roll.trim();
+
+                return roll === "238T1A4214"
+                    ? roll
+                    : roll.slice(-2);
+            })
             .join(", ");
     }).join("\n");
 
@@ -1904,12 +2080,18 @@ async function copyAbsentees() {
         if (line.startsWith("LE's:-")) {
             const rolls = line.replace("LE's:-", "").trim();
             return "LE's:- " + rolls.split(",")
-                .map(roll => roll.trim().slice(-12))
+                .map(roll => roll.trim().slice(-2))
                 .join(", ");
         }
 
         return line.split(",")
-            .map(roll => roll.trim().slice(-12))
+            .map(roll => {
+                roll = roll.trim();
+
+                return roll === "238T1A4214"
+                    ? roll
+                    : roll.slice(-2);
+            })
             .join(", ");
     }).join("\n");
 
@@ -2287,7 +2469,7 @@ function downloadMonthlyAttendanceExcel(){
         const matched = new Set();
         roster.forEach(student => {
             const roll = String(student.roll || "").trim().toUpperCase();
-            const suffix = roll.slice(-12);
+            const suffix = roll.slice(-2);
             if (tokens.includes(roll) || tokens.includes(suffix) || tokens.includes("LE-" + suffix)) {
                 matched.add(roll);
             }
@@ -2379,11 +2561,14 @@ function downloadAttendanceScreenshot() {
     }
 
     const classOrder = [
-        "2nd Year CSM - A Sec",
-        "2nd Year CSM - B Sec",
-        "3rd Year CSM - A Sec",
-        "4th Year CSM - A Sec",
-        "4th Year CSM - B Sec"
+        "Girls Diploma",
+        "Girls I B.Tech",
+        "Girls II B.Tech",
+        "Girls III B.Tech",
+        "Boys Diploma",
+        "Boys I B.Tech",
+        "Boys II B.Tech",
+        "Boys III B.Tech",
     ];
 
     // Include each class only once, using its saved record for this date.
@@ -2438,7 +2623,7 @@ function downloadAttendanceScreenshot() {
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.font = "bold 40px Arial";
-    ctx.fillText("CSM BRANCH ATTENDANCE", width / 2, 62);
+    ctx.fillText("Library ATTENDANCE", width / 2, 62);
 
     ctx.font = "bold 25px Arial";
     ctx.fillText(
@@ -2563,7 +2748,7 @@ function downloadAttendanceScreenshot() {
     ctx.fillStyle = "#64748b";
     ctx.font = "17px Arial";
     ctx.fillText(
-        "Generated from saved attendance records",
+        "",
         width / 2,
         y + rowHeight + 55
     );
@@ -2571,7 +2756,7 @@ function downloadAttendanceScreenshot() {
     // Download the image
     const link = document.createElement("a");
     link.download =
-        "CSM_Attendance_Summary_" +
+        "Library_Attendance_Summary_" +
         getSelectedDateString().replaceAll("/", "-") +
         ".png";
 
@@ -2921,11 +3106,14 @@ updateModeColor();
 
 </script>
 
-<footer>
-    </br>
-    </br>
-    <p></p>
-    <p>© 2026 All Rights Reserved</p>
+<footer class="site-footer">
+    <p class="footer-credit">
+        Designed &amp; Developed by <span>CSM</span>
+    </p>
+
+    <p class="footer-note">
+        © 2027 All Rights Reserved
+    </p>
 </footer>
 
 </body>
